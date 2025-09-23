@@ -1,7 +1,7 @@
 #!/bin/bash
 PSQL="psql -U freecodecamp -d number_guess -t --no-align -c"
 
-echo -e "\nEnter your username:"
+echo "Enter your username:"
 read USERNAME
 
 USER_EXIST=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME'")
@@ -10,7 +10,7 @@ if [[ -z $USER_EXIST ]]; then
   INSERT=$($PSQL "INSERT INTO users(username) VALUES('$USERNAME')")
   if [[ $INSERT == "INSERT 0 1" ]]; then
     USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME'")
-    echo -e "\nWelcome, $USERNAME! It looks like this is your first time here."
+    echo "Welcome, $USERNAME! It looks like this is your first time here."
   fi
 else
   USER_ID=$USER_EXIST
@@ -22,20 +22,20 @@ fi
 SECRET_NUMBER=$(( RANDOM % 1000 + 1 ))
 COUNT_GUESSES=0
 
-echo -e "\nGuess the secret number between 1 and 1000:\n"
+echo "Guess the secret number between 1 and 1000:"
 
 while true; do
   read -p "Your guess: " USER_GUESS
 
   if [[ ! "$USER_GUESS" =~ ^[0-9]+$ ]]; then
-    echo -e "\nThat is not an integer, guess again:"
+    echo "That is not an integer, guess again:"
     continue
   fi
 
   ((COUNT_GUESSES++))
 
   if [[ $USER_GUESS -eq $SECRET_NUMBER ]]; then
-    echo -e "\nYou guessed it in $COUNT_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
+    echo "You guessed it in $COUNT_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
     INSERT=($PSQL "INSERT INTO games(secret_number, number_of_guesses, user_id) VALUES($SECRET_NUMBER, $COUNT_GUESSES, $USER_ID)")
 
     if [[ $INSERT == "INSERT 0 1" ]]; then
@@ -44,8 +44,8 @@ while true; do
 
     break     
   elif [[ $USER_GUESS -lt $SECRET_NUMBER ]]; then
-    echo -e "\nIt's higher than that, guess again:"
+    echo "It's higher than that, guess again:"
   else
-    echo -e "\nIt's lower than that, guess again:"
+    echo "It's lower than that, guess again:"
   fi
 done
